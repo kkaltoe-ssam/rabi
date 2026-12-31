@@ -237,7 +237,7 @@ kbd{font:700 18px/1 "IBM Plex Sans KR","Malgun Gothic",sans-serif;border:2px sol
 .oi i{font-style:normal;font-size:12px;font-weight:700;border-radius:6px;padding:1px 6px;margin-right:6px;background:color-mix(in srgb,var(--line) 20%,transparent);color:var(--ink)}
 #odet{border:2px solid color-mix(in srgb,var(--line) 30%,transparent);border-radius:14px;padding:18px 22px;display:grid;gap:12px;align-content:start}#odet h3{font-size:22px;line-height:1.35}
 .om{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0;font-size:16px}.om dt{color:var(--soft);white-space:nowrap}.om dd{margin:0}.om dd small{display:block;color:var(--soft)}
-.oatt{display:grid;gap:8px}.om .oaf span small{display:inline}.oaf{display:grid;gap:4px;padding-bottom:8px;border-bottom:1px solid color-mix(in srgb,var(--line) 20%,transparent)}.oatt code{display:block;font-size:13px;color:var(--soft);overflow-wrap:anywhere;user-select:all}.oatt .obtn{display:flex;flex-wrap:wrap;gap:6px}#oan{font-weight:700}#oan:empty{display:none}#opv img{max-width:100%;border-radius:10px}.oatt>small .btn{margin:2px 4px 2px 0}
+.oatt{display:grid;gap:8px}.om .oaf span small{display:inline}.oaf{display:grid;gap:4px;padding-bottom:8px;border-bottom:1px solid color-mix(in srgb,var(--line) 20%,transparent)}.oatt code{display:block;font-size:13px;color:var(--soft);overflow-wrap:anywhere;user-select:all}.oatt .obtn{display:flex;flex-wrap:wrap;gap:6px}#oan{font-weight:700}.ost{font-style:normal;font-size:12px;font-weight:700;border-radius:6px;padding:1px 6px}.ost:empty{display:none}.ost.yes{background:#d7f5dc;color:#0b4a1c}.ost.no{background:color-mix(in srgb,var(--line) 16%,transparent);color:var(--soft)}#oan .btn{margin-left:4px}#oan:empty{display:none}#opv img{max-width:100%;border-radius:10px}.oatt>small .btn{margin:2px 4px 2px 0}
 .otalk .ocf{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-style:normal}.otalk .ocf i{font-style:normal;font-size:14px;color:var(--soft)}
 .obody{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7;border-top:2px solid color-mix(in srgb,var(--line) 20%,transparent);padding-top:12px}
 .otalk{display:grid;gap:6px}.otalk h4{margin:10px 0 2px;font-size:14px;color:var(--soft);text-align:center}.otalk p{display:grid;grid-template-columns:auto auto 1fr;gap:2px 8px;align-items:baseline}.otalk b{font-size:15px}.otalk time{font-size:13px;color:var(--soft)}.otalk span{grid-column:1/-1;white-space:pre-wrap;overflow-wrap:anywhere;background:color-mix(in srgb,var(--line) 10%,transparent);border-radius:4px 14px 14px 14px;padding:6px 12px;justify-self:start}.otalk .me span{background:color-mix(in srgb,var(--hand) 45%,var(--paper));color:#10203a}.otalk .hitl span{outline:3px solid var(--hand)}
@@ -634,8 +634,8 @@ function prep(){for(const m of O.m)if(m.c.length>11&&m.c.includes('{RTF}{\\rtf')
  const g=new Map;for(const x of O.c){let a=g.get(x.r);if(!a)g.set(x.r,a=[]);a.push(x)}
  O.rm=[...g].map(([id,L])=>{const i=O.rooms[id]||{},who=(i.u||'').split(',').map(s=>s.trim()).filter(Boolean);return{id,L,n:i.n||(who.length>4?who.slice(0,4).join(', ')+` 외 ${who.length-4}명`:who.join(', '))||'대화',last:L[L.length-1].d}}).sort((a,b)=>a.last<b.last?1:-1);
  O.mon=[...new Set(O.m.map(m=>m.d.slice(0,6)))].sort().reverse();V.sel=null;V.room=null;V.lim=100;
- const C=new Map;for(const m of O.m)if(m.ap)for(const p of m.ap.split('\n'))if(p){const s=p.split('\\');for(let i=5;i<s.length;i++){const k=s.slice(0,i).join('\\');C.set(k,(C.get(k)||0)+1)}}
- let mx=0;for(const v of C.values())if(v>mx)mx=v;O.adir='';for(const [k,v] of C)if(v>=mx*.9&&k.length>O.adir.length)O.adir=k}
+ const C=new Map;for(const m of O.m)if(m.ap)for(const p of m.ap.split('\n'))if(p){const g=p.split('\\');if(g.length>5){const k=g.slice(0,5).join('\\');C.set(k,(C.get(k)||0)+1)}}
+ let mx=0;O.adir='';for(const [k,v] of C)if(v>mx){mx=v;O.adir=k}}
 /* 파일 읽기 */
 const ortf=s=>{const i=s.lastIndexOf('{RTF}{\\rtf');return i<0?s:s.slice(0,i).replace(/\s+$/,'')};
 const acut=z=>{const i=z.lastIndexOf('\\');return i>0&&/^\d+$/.test(z.slice(i+1))?[z.slice(0,i),z.slice(i+1)]:[z,'']},abase=p=>p.slice(p.lastIndexOf('\\')+1),adirof=p=>p.slice(0,p.lastIndexOf('\\'));
@@ -681,37 +681,53 @@ const osize=n=>n>=1048576?(n/1048576).toFixed(1)+'MB':n>=1024?Math.round(n/1024)
 async function dput(){try{const d=await odb();await new Promise(a=>{const t=d.transaction('s','readwrite'),s=t.objectStore('s');if(DH)s.put(DH,'dir');else s.delete('dir');t.oncomplete=t.onerror=t.onabort=a});d.close()}catch(e){}}
 async function odir(){dnote='';
  if(typeof window.showDirectoryPicker==='function'&&!V.nopick){if(O&&O.adir)copy(O.adir);
-  try{DH=await window.showDirectoryPicker({id:'rabi-att',mode:'read'});DF=null;DI=null;await dput();dnote=`‘${DH.name}’ 폴더를 연결했어요. 이제 [파일 받기]를 눌러 보세요.`}
+  try{DH=await window.showDirectoryPicker({id:'rabi-att',mode:'read'});DF=null;DI=null;await dput();dnote=await oconn(`‘${DH.name}’`)}
   catch(e){if(e&&e.name==='AbortError')dnote='폴더를 고르지 않았어요.';else{V.nopick=1;q('#fdir').click();return}}
   det()}
  else q('#fdir').click()}
 function odirf(L){if(!L.length)return;DF=new Map;for(const f of L){const k=nkey(f.name);(DF.get(k)||DF.set(k,[]).get(k)).push(f)}DH=null;DI=null;dput();
- dnote=`폴더를 연결했어요(파일 ${oN(L.length)}개). 이 화면에서는 탭을 닫으면 다시 연결해야 해요.`;det()}
+ oconn('고르신').then(t=>{dnote=t+' 이 화면에서는 탭을 닫으면 다시 연결해야 해요.';det()})}
 function oundir(){DH=null;DF=null;DI=null;dput();dnote='폴더 연결을 끊었어요.';det()}
 async function operm(){if(!DH||!DH.queryPermission)return true;if(await DH.queryPermission({mode:'read'})==='granted')return true;return await DH.requestPermission({mode:'read'})==='granted'}
-async function oindex(say){if(DF)return DF;if(DI)return DI;const M=new Map;let n=0;
- const walk=async(h,d)=>{for await(const e of h.values()){if(e.kind==='file'){const k=nkey(e.name);(M.get(k)||M.set(k,[]).get(k)).push(e);if(++n%500===0){say(`폴더를 살펴보고 있어요. ${oN(n)}개째`);await nap()}}else if(d<8&&n<200000)await walk(e,d+1)}};
- await walk(DH,0);return DI=M}
-async function ofind(name,path,size,say){
- if(DH&&path){const g=path.split('\\'),i=g.lastIndexOf(DH.name);if(i>=0&&i<g.length-1){try{let h=DH;for(const x of g.slice(i+1,-1))h=await h.getDirectoryHandle(x);return{f:await(await h.getFileHandle(g[g.length-1])).getFile()}}catch(e){}}}
- const I=await oindex(say);let alt=null;
- for(const nm of [...new Set([path?abase(path):'',name].filter(Boolean))]){for(const e of I.get(nkey(nm))||[]){const f=e.getFile?await e.getFile():e;if(!size||String(f.size)===String(size))return{f};alt=alt||f}}
- return alt?{f:alt,diff:1}:null}
-async function oget(name,path,size,el){const say=t=>{if(el&&el.isConnected)el.textContent=t};
+const NF=e=>e&&(e.name==='NotFoundError'||e.name==='TypeMismatchError'||e.name==='TypeError');
+async function otry(g){let h=DH;for(const x of g.slice(0,-1))h=await h.getDirectoryHandle(x);return(await h.getFileHandle(g[g.length-1])).getFile()}
+function ocand(name,path,mid){const C=[],add=a=>{const k=a.join('\\');if(a.length&&a.every(Boolean)&&!C.some(x=>x.join('\\')===k))C.push(a)};
+ if(path){const g=path.split('\\'),i=g.lastIndexOf(DH.name);if(i>=0&&i<g.length-1)add(g.slice(i+1));for(let n=1;n<=4&&n<g.length;n++)add(g.slice(-n))}
+ if(mid&&name){add([mid,name]);add(['Message 받은 파일',mid,name]);add(['GOE메신저','Message 받은 파일',mid,name])}return C}
+const opick=(L,size)=>{let alt=null;for(const f of L){if(!size||String(f.size)===String(size))return{f};alt=alt||f}return alt?{f:alt,diff:1}:null};
+async function odirect(name,path,size,mid){let err='';
+ if(DF){const L=[];for(const nm of new Set([path?abase(path):'',name].filter(Boolean)))for(const f of DF.get(nkey(nm))||[])L.push(f);return opick(L,size)||{}}
+ if(!DH)return{};
+ for(const g of ocand(name,path,mid)){try{const f=await otry(g);return{f,diff:size&&String(f.size)!==String(size)?1:0}}catch(e){if(!NF(e))err=e.name||'Error'}}
+ return{err}}
+async function oindex(say){if(DI)return DI;const M=new Map;let n=0,Q=[DH],d=0;
+ while(Q.length&&d<9&&n<200000){const next=[];for(let i=0;i<Q.length;i+=12)await Promise.all(Q.slice(i,i+12).map(async h=>{try{for await(const e of h.values()){if(e.kind==='file'){const k=nkey(e.name);(M.get(k)||M.set(k,[]).get(k)).push(e);n++}else next.push(e)}}catch(e){}}));
+  say(`폴더를 살펴보고 있어요. 파일 ${oN(n)}개째`);await nap();Q=next;d++}
+ M.n=n;return DI=M}
+async function odeep(name,path,size,say){const I=await oindex(say),L=[];for(const nm of new Set([path?abase(path):'',name].filter(Boolean)))for(const e of I.get(nkey(nm))||[]){try{L.push(await e.getFile())}catch(e){}}return opick(L,size)}
+async function osample(){let n=0,ok=0,err='';for(const m of O.m){if(n>=30)break;if(!m.a)continue;const N=m.a.split('\n'),P=(m.ap||'').split('\n'),Z=(m.az||'').split('\n');
+  for(let i=0;i<N.length&&n<30;i++){n++;const r=await odirect(N[i],P[i]||'',Z[i]||'',m.id);if(r.f)ok++;else if(r.err)err=r.err}}return{n,ok,err}}
+async function oconn(label){let t=`${label} 폴더를 연결했어요.`;try{const r=await osample();if(r.n)t+=` 최근 첨부 ${r.n}개 중 ${r.ok}개가 이 폴더에 있어요.`+(r.ok?'':' 하나도 없으면 다른 폴더를 고른 것일 수 있어요. 첨부파일은 보통 [문서] 안의 [GOE메신저] 폴더에 있어요.')+(r.err?` (오류: ${r.err})`:'')}catch(e){}return t}
+async function oget(name,path,size,mid,el,deep){const say=t=>{if(el&&el.isConnected)el.textContent=t};
  try{if(!linked()){say('먼저 [첨부 폴더 연결]을 해 주세요.');return}
   if(!(await operm())){say('폴더를 볼 수 있게 허용해 주셔야 꺼낼 수 있어요. 다시 눌러 주세요.');return}
-  say('파일을 찾고 있어요.');const r=await ofind(name,path,size,say);
-  if(!r){say('연결한 폴더에서 이 파일을 찾지 못했어요. 내려받은 적이 없거나 다른 폴더에 있을 수 있어요.');return}
+  say('파일을 찾고 있어요.');let r=await odirect(name,path,size,mid);
+  if(!r.f&&deep&&DH)r=await odeep(name,path,size,say)||{};
+  if(!r.f){if(deep||DF)say(`연결한 폴더의 파일 ${oN(DF?[...DF.values()].reduce((a,b)=>a+b.length,0):DI?DI.n:0)}개를 모두 살펴봤지만 이 파일은 없어요.`);
+   else{say('이 PC의 첨부 폴더에 이 파일이 없어요. 지워졌거나 내려받은 적이 없는 파일이에요.'+(r.err?` (오류: ${r.err})`:''));if(el&&el.isConnected){const b=document.createElement('button');b.className='btn sm';b.textContent='폴더 전체에서 찾아보기';b.onclick=()=>oget(name,path,size,mid,el,1);el.append(' ',b)}}return}
   const more=r.diff?' 기록된 크기와 달라요. 나중에 고친 파일일 수 있어요.':'',pv=q('#opv');
   if(/^image\//.test(r.f.type)&&pv){if(pvu)URL.revokeObjectURL(pvu);pvu=URL.createObjectURL(r.f);pv.innerHTML=`<img alt="${esc(name)}" src="${pvu}">`;say('아래에 보여 드려요.'+more);return}
   await ogive(r.f,name||r.f.name);say('내려받기 폴더에 복사본을 넣었어요. 거기서 열어 주세요.'+more)}
- catch(e){say('연결한 폴더를 열 수 없어요. [다른 폴더로 바꾸기]로 다시 연결해 주세요.')}}
+ catch(e){say(`연결한 폴더를 열 수 없어요. [다른 폴더로 바꾸기]로 다시 연결해 주세요. (오류: ${e&&e.name||'알 수 없음'})`)}}
+async function ochk(m){if(!m||!m.a||!linked())return;try{if(DH&&(!DH.queryPermission||await DH.queryPermission({mode:'read'})!=='granted'))return}catch(e){return}
+ const N=m.a.split('\n'),P=(m.ap||'').split('\n'),Z=(m.az||'').split('\n');
+ for(let i=0;i<N.length;i++){let r={};try{r=await odirect(N[i],P[i]||'',Z[i]||'',m.id)}catch(e){}if(V.sel!==m)return;const e=q(`.oaf[data-k="${i}"] .ost`);if(e){e.textContent=r.f?'이 PC에 있어요':'이 PC에 없어요';e.className='ost '+(r.f?'yes':'no')}}}
 function oatt(m,W){if(!m.a)return'';const N=m.a.split('\n'),P=(m.ap||'').split('\n'),Z=(m.az||'').split('\n'),on=linked(),anyp=P.some(Boolean),note=dnote;dnote='';
- return `<dt>첨부파일</dt><dd class="oatt">`+N.map((n,i)=>`<div class="oaf"><span><b>${mark(n,W)}</b>${+Z[i]>0?` <small>${osize(+Z[i])}</small>`:''}</span>${P[i]?`<code>${esc(adirof(P[i]))}</code>`:(O.v||1)>=2?'<small>저장한 곳이 기록되어 있지 않아요.</small>':''}${on||P[i]?`<span class="obtn">${on?`<button class="btn sm" data-a="af" data-k="${i}">파일 받기</button>`:''}${P[i]?`<button class="btn sm" data-a="ap" data-k="${i}">경로 복사</button>`:''}</span>`:''}</div>`).join('')
+ return `<dt>첨부파일</dt><dd class="oatt">`+N.map((n,i)=>`<div class="oaf" data-k="${i}"><span><b>${mark(n,W)}</b>${+Z[i]>0?` <small>${osize(+Z[i])}</small>`:''} <i class="ost"></i></span>${P[i]?`<code>${esc(adirof(P[i]))}</code>`:''}${on||P[i]?`<span class="obtn">${on?`<button class="btn sm" data-a="af" data-k="${i}">파일 받기</button>`:''}${P[i]?`<button class="btn sm" data-a="ap" data-k="${i}">경로 복사</button>`:''}</span>`:''}</div>`).join('')
   +`<p id="oan" aria-live="polite">${esc(note)}</p><div id="opv"></div>`
-  +((O.v||1)<2?'<small>저장한 곳을 보려면 [더 보기]에서 [새로 불러오기]를 한 번 해 주세요.</small>':anyp?'<small>[경로 복사]를 누른 다음 Windows 키 + R, Ctrl + V, Enter를 차례로 누르면 파일이 열려요.</small>':'')
+  +((O.v||1)<2?'<small>저장한 곳을 보려면 [더 보기]에서 [새로 불러오기]를 한 번 해 주세요.</small>':'')
   +(on?`<small>연결한 폴더: ${esc(DH?DH.name:'이번에 고른 폴더')} <button class="btn sm" data-a="dir">다른 폴더로 바꾸기</button> <button class="btn sm" data-a="undir">연결 끊기</button></small>`
-    :`<small><button class="btn sm" data-a="dir">첨부 폴더 연결</button> 첨부파일이 모여 있는 폴더를 한 번 연결해 두면 [파일 받기]로 바로 꺼낼 수 있어요.${O.adir?` 누르면 아래 주소가 복사돼요. 폴더 고르는 창의 주소 칸에 Ctrl + V, Enter를 누르고 [폴더 선택]을 눌러 주세요.<code>${esc(O.adir)}</code>`:''}</small>`)+'</dd>'}
+    :`<small><button class="btn sm" data-a="dir">첨부 폴더 연결</button> 첨부파일이 모여 있는 폴더를 한 번 연결해 두면 [파일 받기]로 바로 꺼낼 수 있어요. 보통 [문서] 안의 [GOE메신저] 폴더예요.${O.adir?` 누르면 아래 주소가 복사돼요. 폴더 고르는 창의 주소 칸에 Ctrl + V, Enter를 누르고 [폴더 선택]을 눌러 주세요.<code>${esc(O.adir)}</code>`:''}</small>`)+'</dd>'}
 /* 화면 */
 const hit=(m,W)=>W.every(re=>re.test(m.t)||re.test(m.f)||re.test(m.p)||re.test(m.to)||re.test(m.a)||re.test(m.c));
 const snip=(m,W)=>{let c=m.c,i=0;if(W.length){const k=c.search(W[0]);if(k>24)i=k-24}c=c.slice(i,i+110).replace(/\s+/g,' ');return (i?'…':'')+c};
@@ -728,7 +744,7 @@ function det(){const D=q('#odet'),W=words();
  if(V.tab==='m'){const m=V.sel;if(!m){D.innerHTML='<p class="oemp">쪽지를 고르면 여기에 보여요.</p>';return}
   const tos=m.to.split(', '),few=!V.all&&tos.length>6;
   D.innerHTML=`<button class="btn oback" data-a="back">목록으로</button><h3>${mark(m.t,W)}</h3><dl class="om"><dt>보낸 사람</dt><dd>${mark(m.f,W)}${m.p?` (${mark(m.p,W)})`:''}</dd><dt>받는 사람</dt><dd>${mark(few?tos.slice(0,5).join(', '):m.to,W)}${few?` 외 ${tos.length-5}명 <button class="btn sm" data-a="all">모두 보기</button>`:''}</dd><dt>${m.s?'보낸':'받은'} 때</dt><dd>${odate(m.d,1)}</dd>${oatt(m,W)}</dl>
-  <div class="obody">${mark(m.c,W)}</div><p><button class="btn" data-a="cp">내용 복사</button> <span id="ocp" aria-live="polite"></span></p>`}
+  <div class="obody">${mark(m.c,W)}</div><p><button class="btn" data-a="cp">내용 복사</button> <span id="ocp" aria-live="polite"></span></p>`;ochk(m)}
  else{const x=V.room;if(!x){D.innerHTML='<p class="oemp">대화방을 고르면 여기에 보여요.</p>';return}
   const re=W.map(w=>new RegExp(reEsc(w),'i')),only=re.length&&!V.ctx,L=only?x.L.filter(l=>re.every(r=>r.test(l.c)||r.test(l.f))):x.L,cut=!V.all&&L.length>500?L.length-500:0;let day='';
   D.innerHTML=`<button class="btn oback" data-a="back">목록으로</button><h3>${esc(x.n)}</h3>${re.length?`<p><button class="btn sm" data-a="ctx">${V.ctx?'찾은 줄만 보기':'앞뒤 대화도 함께 보기'}</button></p>`:''}${cut?`<p><button class="btn sm" data-a="all">앞의 대화 ${oN(cut)}줄 더 보기</button></p>`:''}<div class="otalk">`+
@@ -757,9 +773,9 @@ B.addEventListener('click',e=>{const it=e.target.closest('.oi');
  else if(a==='open'){err='';q('#fmsg').click()}
  else if(a==='cpath'||a==='curl'){const ok=copy(a==='cpath'?OPATH:OURL);b.textContent=ok?'복사했어요':'복사가 안 됐어요. 직접 골라 복사해 주세요'}
  else if(a==='ap'||a==='af'){const m=V.sel,k=+b.dataset.k,n=m.a.split('\n')[k],p=(m.ap||'').split('\n')[k]||'',z=(m.az||'').split('\n')[k]||'',el=q('#oan');
-  if(a==='ap')el.textContent=copy('"'+p+'"')?'복사했어요. Windows 키 + R을 누르고 Ctrl + V, Enter를 누르면 파일이 열려요.':'복사가 안 됐어요. 위의 주소를 끌어서 골라 Ctrl+C를 눌러 주세요.';else oget(n,p,z,el)}
+  if(a==='ap')el.textContent=copy('"'+p+'"')?'복사했어요. Windows 키 + R을 누르고 Ctrl + V, Enter를 누르면 파일이 열려요.':'복사가 안 됐어요. 위의 주소를 끌어서 골라 Ctrl+C를 눌러 주세요.';else oget(n,p,z,m.id,el)}
  else if(a==='cap'||a==='caf'){const l=V.room.L.find(x=>x.id===b.dataset.id),el=b.parentNode.querySelector('i');if(!l)return;
-  if(a==='cap')el.textContent=copy('"'+l.p+'"')?'복사했어요. Windows 키 + R, Ctrl + V, Enter를 누르면 열려요.':'복사가 안 됐어요.';else oget(abase(l.p),l.p,'',el)}
+  if(a==='cap')el.textContent=copy('"'+l.p+'"')?'복사했어요. Windows 키 + R, Ctrl + V, Enter를 누르면 열려요.':'복사가 안 됐어요.';else oget(abase(l.p),l.p,'','',el)}
  else if(a==='dir'){q('#omenu').open=false;odir()}
  else if(a==='undir')oundir()
  else if(a==='more'){V.lim+=200;list()}
