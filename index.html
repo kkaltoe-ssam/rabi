@@ -260,7 +260,7 @@ kbd{font:700 18px/1 "IBM Plex Sans KR","Malgun Gothic",sans-serif;border:2px sol
 <div id="oview" hidden>
 <div id="obar"><input id="oq" type="search" placeholder="찾을 낱말 (제목, 내용, 사람, 첨부 이름)" aria-label="찾을 낱말"><button data-t="m" aria-pressed="true">쪽지</button><button data-t="c" aria-pressed="false">대화</button>
 <span id="ofil"><button data-box="" aria-pressed="true">전체</button><button data-box="in" aria-pressed="false">받은</button><button data-box="out" aria-pressed="false">보낸</button><select id="omon" aria-label="달 고르기"></select><label><input type="checkbox" id="oatt"> 첨부 있는 것만</label></span>
-<details id="omenu"><summary>더 보기</summary><div><p id="oinfo"></p><button class="btn" data-a="again">새로 불러오기</button><button class="btn" data-a="out">새 PC로 옮기기</button><button class="btn" data-a="open">옮겨 온 파일 열기</button><button class="btn" data-a="dir">첨부 폴더 연결</button><button class="btn" data-a="wipe">이 PC에서 지우기</button></div></details></div>
+<details id="omenu"><summary>더 보기</summary><div><p id="oinfo"></p><button class="btn" data-a="again">새로 불러오기</button><button class="btn" data-a="out">새 PC로 옮기기</button><button class="btn" data-a="open">옮겨 온 파일 열기</button><button class="btn" data-a="wipe">이 PC에서 지우기</button></div></details></div>
 <p id="onote" aria-live="polite"></p>
 <div id="ogrid"><div id="olistw"><p id="ocnt"></p><div id="olist"></div></div><article id="odet" tabindex="0"></article></div>
 </div>
@@ -627,7 +627,7 @@ async function osave(){try{const d=await odb();await new Promise((a,b)=>{const t
   for(let i=0;i<O.m.length;i+=400)s.put(O.m.slice(i,i+400),'M'+String(i/400).padStart(5,'0'));for(let i=0;i<O.c.length;i+=2000)s.put(O.c.slice(i,i+2000),'C'+String(i/2000).padStart(5,'0'));
   t.oncomplete=a;t.onerror=t.onabort=()=>b(t.error)});d.close();keep=1}catch(e){keep=0}}
 async function orecall(){try{const d=await odb(),[K,X]=await new Promise((a,b)=>{const t=d.transaction('s'),s=t.objectStore('s'),k=s.getAllKeys(),v=s.getAll();t.oncomplete=()=>a([k.result,v.result]);t.onerror=()=>b(t.error)});d.close();
-  const di=K.indexOf('dir');if(di>=0&&X[di]&&X[di].kind==='directory')DH=X[di];const i=K.indexOf('meta');if(i<0)return;const o={at:X[i].at,rooms:X[i].rooms||{},v:X[i].v||1,m:[],c:[]};K.forEach((k,j)=>{if(k[0]==='M')for(const x of X[j])o.m.push(x);else if(k[0]==='C')for(const x of X[j])o.c.push(x)});
+  const di=K.indexOf('dir');if(AFOLD&&di>=0&&X[di]&&X[di].kind==='directory')DH=X[di];const i=K.indexOf('meta');if(i<0)return;const o={at:X[i].at,rooms:X[i].rooms||{},v:X[i].v||1,m:[],c:[]};K.forEach((k,j)=>{if(k[0]==='M')for(const x of X[j])o.m.push(x);else if(k[0]==='C')for(const x of X[j])o.c.push(x)});
   if(o.m.length||o.c.length){O=o;prep()}}catch(e){}}
 async function oforget(){try{const d=await odb();await new Promise(a=>{const t=d.transaction('s','readwrite');t.objectStore('s').clear();t.oncomplete=t.onerror=a});d.close()}catch(e){}}
 function prep(){for(const m of O.m){if(m.c.length>11&&m.c.includes('{RTF}{\\rtf'))m.c=ortf(m.c);
@@ -637,7 +637,9 @@ function prep(){for(const m of O.m){if(m.c.length>11&&m.c.includes('{RTF}{\\rtf'
  O.rm=[...g].map(([id,L])=>{const i=O.rooms[id]||{},who=(i.u||'').split(',').map(s=>s.trim()).filter(Boolean);return{id,L,n:i.n||(who.length>4?who.slice(0,4).join(', ')+` 외 ${who.length-4}명`:who.join(', '))||'대화',last:L[L.length-1].d}}).sort((a,b)=>a.last<b.last?1:-1);
  O.mon=[...new Set(O.m.map(m=>m.d.slice(0,6)))].sort().reverse();V.sel=null;V.room=null;V.lim=100;
  const C=new Map;for(const m of O.m)if(m.ap)for(const p of m.ap.split('\n'))if(p){const g=p.split('\\');if(g.length>5){const k=g.slice(0,5).join('\\');C.set(k,(C.get(k)||0)+1)}}
- let mx=0;O.adir='';for(const [k,v] of C)if(v>mx){mx=v;O.adir=k}}
+ let mx=0;O.adir='';for(const [k,v] of C)if(v>mx){mx=v;O.adir=k}
+ const R=new Map;for(const m of O.m)if(m.ap&&!m.s)for(const p of m.ap.split('\n'))if(p){const d=adirof(p);if(abase(d)==='Message 받은 파일')R.set(d,(R.get(d)||0)+1)}
+ mx=0;O.aroot='';for(const [k,v] of R)if(v>mx){mx=v;O.aroot=k}}
 /* 파일 읽기 */
 const ortf=s=>{const i=s.lastIndexOf('{RTF}{\\rtf');return i<0?s:s.slice(0,i).replace(/\s+$/,'')};
 const adec=z=>z.replace(/\{B_SLASH\}/g,'\\').replace(/\{COMMA\}/g,',');
@@ -680,7 +682,8 @@ B.addEventListener('submit',async e=>{if(e.target.id!=='opw')return;e.preventDef
   catch(x){busy='';if(x.message==='pw'){pend={...P,e:'비밀번호가 달라요. 다시 넣어 주세요.'}}else err='옮겨 온 쪽지 파일이 아니에요. 예전 PC에서 [새 PC로 옮기기]로 만든 파일(.rabimsg)을 골라 주세요.'}}
  show()});
 /* 첨부파일: 저장된 곳 알려 주기, 연결한 폴더에서 꺼내기 */
-const osize=n=>n>=1048576?(n/1048576).toFixed(1)+'MB':n>=1024?Math.round(n/1024)+'KB':n+'B',nkey=n=>String(n).normalize('NFC').toLowerCase(),linked=()=>!!(DH||DF);
+const AFOLD=0;/* 폴더 연결·파일 받기: 브리티에서 연결이 유지되지 않아 꺼 둠 */
+const osize=n=>n>=1048576?(n/1048576).toFixed(1)+'MB':n>=1024?Math.round(n/1024)+'KB':n+'B',nkey=n=>String(n).normalize('NFC').toLowerCase(),linked=()=>!!(AFOLD&&(DH||DF));
 async function dput(){try{const d=await odb();await new Promise(a=>{const t=d.transaction('s','readwrite'),s=t.objectStore('s');if(DH)s.put(DH,'dir');else s.delete('dir');t.oncomplete=t.onerror=t.onabort=a});d.close()}catch(e){}}
 async function odir(){dnote='';
  if(typeof window.showDirectoryPicker==='function'&&!V.nopick){if(O&&O.adir)copy(O.adir);
@@ -725,11 +728,12 @@ async function oget(name,path,size,mid,el,deep){const say=t=>{if(el&&el.isConnec
 async function ochk(m){if(!m||!m.a||!linked())return;try{if(DH&&(!DH.queryPermission||await DH.queryPermission({mode:'read'})!=='granted'))return}catch(e){return}
  const N=m.a.split('\n'),P=(m.ap||'').split('\n'),Z=(m.az||'').split('\n');
  for(let i=0;i<N.length;i++){let r={};try{r=await odirect(N[i],P[i]||'',Z[i]||'',m.id)}catch(e){}if(V.sel!==m)return;const e=q(`.oaf[data-k="${i}"] .ost`);if(e){e.textContent=r.f?'이 PC에 있어요':'이 PC에 없어요';e.className='ost '+(r.f?'yes':'no')}}}
-function oatt(m,W){if(!m.a)return'';const N=m.a.split('\n'),P=(m.ap||'').split('\n'),Z=(m.az||'').split('\n'),on=linked(),anyp=P.some(Boolean),note=dnote;dnote='';
+const opath=(m,i,n,p)=>p||(!m.s&&O.aroot&&n?O.aroot+'\\'+m.id+'\\'+n:'');
+function oatt(m,W){if(!m.a)return'';const N=m.a.split('\n'),P0=(m.ap||'').split('\n'),P=N.map((n,i)=>opath(m,i,n,P0[i]||'')),Z=(m.az||'').split('\n'),on=linked(),anyp=P.some(Boolean),note=dnote;dnote='';
  return `<dt>첨부파일</dt><dd class="oatt">`+N.map((n,i)=>`<div class="oaf" data-k="${i}"><span><b>${mark(n,W)}</b>${+Z[i]>0?` <small>${osize(+Z[i])}</small>`:''} <i class="ost"></i></span>${P[i]?`<code>${esc(adirof(P[i]))}</code>`:''}${on||P[i]?`<span class="obtn">${on?`<button class="btn sm" data-a="af" data-k="${i}">파일 받기</button>`:''}${P[i]?`<button class="btn sm" data-a="ap" data-k="${i}">경로 복사</button>`:''}</span>`:''}</div>`).join('')
   +`<p id="oan" aria-live="polite">${esc(note)}</p><div id="opv"></div>`
-  +((O.v||1)<2?'<small>저장한 곳을 보려면 [더 보기]에서 [새로 불러오기]를 한 번 해 주세요.</small>':'')
-  +(on?`<small>연결한 폴더: ${esc(DH?DH.name:'이번에 고른 폴더')} <button class="btn sm" data-a="dir">다른 폴더로 바꾸기</button> <button class="btn sm" data-a="undir">연결 끊기</button></small>`
+  +((O.v||1)<2?'<small>저장한 곳을 보려면 [더 보기]에서 [새로 불러오기]를 한 번 해 주세요.</small>':anyp?'<small>[경로 복사]를 누른 다음 <b>Windows 키 + R</b>, <b>Ctrl + V</b>, <b>Enter</b>를 차례로 누르면 파일이 열려요. 파일이 그 자리에 남아 있을 때만 열리고, 없으면 Windows가 찾을 수 없다고 알려 줘요.</small>':'<small>이 첨부는 저장한 곳이 기록되어 있지 않아요.</small>')
+  +(!AFOLD?'':on?`<small>연결한 폴더: ${esc(DH?DH.name:'이번에 고른 폴더')} <button class="btn sm" data-a="dir">다른 폴더로 바꾸기</button> <button class="btn sm" data-a="undir">연결 끊기</button></small>`
     :`<small><button class="btn sm" data-a="dir">첨부 폴더 연결</button> 첨부파일이 모여 있는 폴더를 한 번 연결해 두면 [파일 받기]로 바로 꺼낼 수 있어요. 보통 [문서] 안의 [GOE메신저] 폴더예요.${O.adir?` 누르면 아래 주소가 복사돼요. 폴더 고르는 창의 주소 칸에 Ctrl + V, Enter를 누르고 [폴더 선택]을 눌러 주세요.<code>${esc(O.adir)}</code>`:''}</small>`)+'</dd>'}
 /* 화면 */
 const hit=(m,W)=>W.every(re=>re.test(m.t)||re.test(m.f)||re.test(m.p)||re.test(m.to)||re.test(m.a)||re.test(m.c));
@@ -775,7 +779,7 @@ B.addEventListener('click',e=>{const it=e.target.closest('.oi');
  if(a==='take'){V.note='';err='';const ok=copy(OPATH);q('#fold').click();if(!ok){err='주소를 자동으로 복사하지 못했어요. 아래 [붙여 넣어지지 않을 때]를 열어 주소를 직접 복사해 주세요.';show()}}
  else if(a==='open'){err='';q('#fmsg').click()}
  else if(a==='cpath'||a==='curl'){const ok=copy(a==='cpath'?OPATH:OURL);b.textContent=ok?'복사했어요':'복사가 안 됐어요. 직접 골라 복사해 주세요'}
- else if(a==='ap'||a==='af'){const m=V.sel,k=+b.dataset.k,n=m.a.split('\n')[k],p=(m.ap||'').split('\n')[k]||'',z=(m.az||'').split('\n')[k]||'',el=q('#oan');
+ else if(a==='ap'||a==='af'){const m=V.sel,k=+b.dataset.k,n=m.a.split('\n')[k],p=opath(m,k,n,(m.ap||'').split('\n')[k]||''),z=(m.az||'').split('\n')[k]||'',el=q('#oan');
   if(a==='ap')el.textContent=copy('"'+p+'"')?'복사했어요. Windows 키 + R을 누르고 Ctrl + V, Enter를 누르면 파일이 열려요.':'복사가 안 됐어요. 위의 주소를 끌어서 골라 Ctrl+C를 눌러 주세요.';else oget(n,p,z,m.id,el)}
  else if(a==='cap'||a==='caf'){const l=V.room.L.find(x=>x.id===b.dataset.id),el=b.parentNode.querySelector('i');if(!l)return;
   if(a==='cap')el.textContent=copy('"'+l.p+'"')?'복사했어요. Windows 키 + R, Ctrl + V, Enter를 누르면 열려요.':'복사가 안 됐어요.';else oget(abase(l.p),l.p,'','',el)}
