@@ -630,7 +630,9 @@ async function orecall(){try{const d=await odb(),[K,X]=await new Promise((a,b)=>
   const di=K.indexOf('dir');if(di>=0&&X[di]&&X[di].kind==='directory')DH=X[di];const i=K.indexOf('meta');if(i<0)return;const o={at:X[i].at,rooms:X[i].rooms||{},v:X[i].v||1,m:[],c:[]};K.forEach((k,j)=>{if(k[0]==='M')for(const x of X[j])o.m.push(x);else if(k[0]==='C')for(const x of X[j])o.c.push(x)});
   if(o.m.length||o.c.length){O=o;prep()}}catch(e){}}
 async function oforget(){try{const d=await odb();await new Promise(a=>{const t=d.transaction('s','readwrite');t.objectStore('s').clear();t.oncomplete=t.onerror=a});d.close()}catch(e){}}
-function prep(){for(const m of O.m)if(m.c.length>11&&m.c.includes('{RTF}{\\rtf'))m.c=ortf(m.c);O.m.sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0);O.c.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
+function prep(){for(const m of O.m){if(m.c.length>11&&m.c.includes('{RTF}{\\rtf'))m.c=ortf(m.c);
+  if(m.a&&(m.a.includes('{B_SLASH}')||m.a.includes('{COMMA}'))){const L=m.a.split('\n').map(adec),P=(m.ap||'').split('\n');m.a=L.map(abase).join('\n');m.ap=L.map((d,i)=>P[i]||(/\\/.test(d)?d:'')).join('\n')}}
+ O.m.sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0);O.c.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
  const g=new Map;for(const x of O.c){let a=g.get(x.r);if(!a)g.set(x.r,a=[]);a.push(x)}
  O.rm=[...g].map(([id,L])=>{const i=O.rooms[id]||{},who=(i.u||'').split(',').map(s=>s.trim()).filter(Boolean);return{id,L,n:i.n||(who.length>4?who.slice(0,4).join(', ')+` 외 ${who.length-4}명`:who.join(', '))||'대화',last:L[L.length-1].d}}).sort((a,b)=>a.last<b.last?1:-1);
  O.mon=[...new Set(O.m.map(m=>m.d.slice(0,6)))].sort().reverse();V.sel=null;V.room=null;V.lim=100;
@@ -638,13 +640,14 @@ function prep(){for(const m of O.m)if(m.c.length>11&&m.c.includes('{RTF}{\\rtf')
  let mx=0;O.adir='';for(const [k,v] of C)if(v>mx){mx=v;O.adir=k}}
 /* 파일 읽기 */
 const ortf=s=>{const i=s.lastIndexOf('{RTF}{\\rtf');return i<0?s:s.slice(0,i).replace(/\s+$/,'')};
+const adec=z=>z.replace(/\{B_SLASH\}/g,'\\').replace(/\{COMMA\}/g,',');
 const acut=z=>{const i=z.lastIndexOf('\\');return i>0&&/^\d+$/.test(z.slice(i+1))?[z.slice(0,i),z.slice(i+1)]:[z,'']},abase=p=>p.slice(p.lastIndexOf('\\')+1),adirof=p=>p.slice(0,p.lastIndexOf('\\'));
 async function otake(f){if(!f)return;err='';busy='쪽지를 읽고 있어요.';show();await nap();
  try{const D=sqlite(new Uint8Array(await f.arrayBuffer()));if(!D.has('tblMessage'))throw Error('kind');
   const m=[],c=[],rooms={};let n=0;const tick=async t=>{if(++n%400===0){q('#omsg').textContent=`${t} ${oN(n)}개째`;await nap()}};
   for(const [id,f1,p,d,s,t,x,a,to,tn,del,ao] of D.rows('tblMessage',['sMsgId','sSenderName','sSenderPart','sDate','cIsSend','sSubject','sContent','sAttach','sReceivers','sReceiverNames','sDeleted','sAttachOriginal'])){
    await tick('쪽지를 읽고 있어요.');if(del==='Y'||!d)continue;const rc=String(to||'').split('/').filter(Boolean);
-   const A=String(a||'').split('/').filter(Boolean).map(acut),AO=String(ao||'').split('/').filter(Boolean).map(acut),NM=AO.length?AO:A,same=A.length===NM.length,AP=same?A.map(z=>/\\/.test(z[0])?z[0]:''):[];
+   const A=String(a||'').split('/').filter(Boolean).map(z=>acut(adec(z))),AO=String(ao||'').split('/').filter(Boolean).map(z=>acut(adec(z))),NM=AO.length?AO:A,same=A.length===NM.length,AP=same?A.map(z=>/\\/.test(z[0])?z[0]:''):[];
    m.push({id:String(id),d:String(d).slice(0,14),s:s==='Y'?1:0,f:f1||'',p:p||'',t:t||'(제목 없음)',c:ortf(String(x||'')).replace(/\r\n?/g,'\n'),
     to:tn?String(tn).split(',').map(z=>z.trim()).filter(Boolean).join(', '):rc.map(z=>z.slice(z.indexOf('\\')+1)).join(', '),n:rc.length,
     a:NM.map(z=>abase(z[0])).join('\n'),...(NM.some(z=>z[1])?{az:NM.map(z=>z[1]).join('\n')}:{}),...(AP.some(Boolean)?{ap:AP.join('\n')}:{})})}
