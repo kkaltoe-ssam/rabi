@@ -41,7 +41,7 @@ html.zoomed main,html.zoomed #home{zoom:1.2}
 .who button{background:none;border:3px solid #fff;color:#fff;border-radius:18px;padding:14px 20px;text-align:left;display:flex;flex-direction:column;min-height:76px;justify-content:center}.who button b{font-size:21px}.who button small{font-size:15px;opacity:.9}
 .who button[aria-pressed=true]{background:var(--hand);border-color:var(--hand);color:#10203a}
 .doors h3{grid-column:1/-1;font-size:20px;margin-top:8px}.doors a{position:relative}.no{position:absolute;top:-8px;left:-8px;background:var(--hand);color:#10203a;border-radius:50%;width:36px;height:36px;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:18px;box-shadow:0 2px 0 rgb(0 0 0/.2)}
-.note{background:rgb(255 255 255/.16);border:2px solid rgb(255 255 255/.5);border-radius:14px;padding:12px 18px;margin-top:clamp(14px,2.5vh,24px);font-size:18px}.note b{color:var(--hand)}.dl{font-weight:700;color:var(--ink);white-space:nowrap;text-underline-offset:4px}.stuck{margin-top:14px;display:flex;flex-wrap:wrap;gap:4px 28px}.stuck a{color:#fff;font-weight:700;display:inline-block;padding:10px 0}
+.note{background:rgb(255 255 255/.16);border:2px solid rgb(255 255 255/.5);border-radius:14px;padding:12px 18px;margin-top:clamp(14px,2.5vh,24px);font-size:18px}.note b{color:var(--hand)}.note a{color:#fff;font-weight:700}.dl{font-weight:700;color:var(--ink);white-space:nowrap;text-underline-offset:4px}.stuck{margin-top:14px;display:flex;flex-wrap:wrap;gap:4px 28px}.stuck a{color:#fff;font-weight:700;display:inline-block;padding:10px 0}
 nav{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-top:16px}
 nav a{background:var(--deep);color:#fff;text-decoration:none;border-radius:12px 12px 0 0;padding:10px 12px;font-weight:700;line-height:1.3;min-height:64px;display:flex;flex-direction:column;justify-content:center}
 nav a small{font-weight:400;font-size:14px}
@@ -64,7 +64,7 @@ nav a.ok b::after{content:" ✓"}
 <section id="home" class="wrap" hidden>
 <div class="opt"><button data-opt="big" aria-pressed="false">큰 글씨</button><button data-opt="vo" aria-pressed="false">라비 목소리</button></div><div class="hero"><img data-r="hooray" alt="두 팔을 번쩍 든 오리너구리 라비" width="380" height="380">
 <div><h1>새 메신저로 이사해요.<br>라비가 옆에서 도울게요!</h1><p>하나씩 눌러 보기만 하면 돼요.</p></div></div>
-<p class="school" hidden></p><p class="note"><b>예전 쪽지는 브리티 대화 목록에 들어가지 않아요.</b> 대신 GoodBye GOE로 열어서 [예전 쪽지 찾기]에 불러오면 브리티 안에서도 볼 수 있어요.</p><div class="who" role="group" aria-labelledby="whoq"><h2 id="whoq">선생님은 어느 쪽이세요?</h2>
+<p class="school" hidden></p><p class="note"><b>예전 GOE 쪽지도 브리티 메신저 안에서 볼 수 있어요.</b> <a href="#old">예전 쪽지 찾기</a>를 따라 탭을 한 번만 넣어 두면, 메신저에서 바로 찾아볼 수 있어요.</p><div class="who" role="group" aria-labelledby="whoq"><h2 id="whoq">선생님은 어느 쪽이세요?</h2>
 <button data-who="stay" aria-pressed="false"><b>쓰던 PC를 그대로 써요</b><small>대부분의 선생님이 여기예요</small></button>
 <button data-who="move" aria-pressed="false"><b>PC를 바꿔요</b><small>새 PC를 받거나 교실, 자리를 옮겨요</small></button></div>
 <div class="doors" id="doors"></div>
@@ -278,7 +278,7 @@ kbd{font:700 18px/1 "IBM Plex Sans KR","Malgun Gothic",sans-serif;border:2px sol
 <div><dt>백업할 때 @Talk.db가 없다고 나와요</dt><dd>이 PC에 GOE메신저 대화가 없는 거예요. 예전에 GOE메신저를 쓰던 PC에서 다시 해 주세요.</dd></div>
 <div><dt>크롬이 ‘업로드’하겠냐고 물어봐요</dt><dd>크롬이 폴더를 읽기 전에 늘 띄우는 말이에요. 이 화면은 파일을 인터넷으로 보내지 않으니 [업로드]를 눌러도 괜찮아요.</dd></div>
 <div><dt>PC를 안 바꾸는데 백업도 해야 하나요?</dt><dd>꼭 해야 하는 건 아니에요. 쓰던 PC를 그대로 쓰면 GoodBye GOE만 있어도 예전 대화를 볼 수 있어요. PC가 고장 날 때를 생각하면 백업해 두는 게 든든해요.</dd></div>
-<div><dt>브리티 메신저에서 예전 대화를 불러올 수 있나요?</dt><dd>브리티의 대화 목록에 넣을 수는 없어요. 백업 파일을 브리티에 올려도 열리지 않아요. 대신 GoodBye GOE로 쪽지를 연 다음 <a href="#old">예전 쪽지 찾기</a>에 불러오면, 브리티 메신저의 탭 안에서 읽고 찾을 수 있어요.</dd></div>
+<div><dt>브리티 메신저에서 예전 대화를 불러올 수 있나요?</dt><dd>네, 볼 수 있어요. GoodBye GOE로 쪽지를 연 다음 <a href="#old">예전 쪽지 찾기</a>에 불러오면, 브리티 메신저의 탭 안에서 읽고 찾을 수 있어요. 브리티의 쪽지함에 섞여 들어가는 것은 아니고 탭에서 따로 보는 방식이에요. 백업 파일을 브리티에 올리는 방법은 되지 않아요.</dd></div>
 <div><dt>백업한 대화는 어떻게 열어요?</dt><dd>암호로 잠긴 파일이라 메모장으로는 안 열려요. GoodBye GOE 앱으로 열어요. <a href="#read">눌러 보며 연습하기</a></dd></div>
 <div><dt>GoodBye GOE 앱이 꼭 있어야 하나요?</dt><dd>예전 쪽지와 대화를 읽으려면 필요해요. 연수자료에서 안내하는 앱이에요. 파일을 복사해 두기만 할 때는 없어도 돼요. <a href="https://apps.microsoft.com/detail/9p6m3nhfhh4w?hl=ko-KR&amp;gl=KR" target="_blank" rel="noopener">GoodBye GOE 다운받기</a></dd></div>
 <div><dt>GoodBye GOE에 비밀번호를 넣어도 괜찮나요?</dt><dd>앱 로그인 창에 “입력 정보는 이 기기에서만 사용되며 어디에도 저장·전송되지 않습니다”라고 안내돼 있어요. 꼭 본인 아이디와 비밀번호만 넣어 주세요.</dd></div>
